@@ -1,0 +1,62 @@
+{
+  "name": "dsh-serious-reply",
+  "version": "0.1.1",
+  "description": "认真回复：给 DSH Web 的助手回复加一个按钮，让 DSH 先给结论，再说重点。",
+  "private": true,
+  "license": "MIT",
+  "author": "dongx114",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dongx114/dsh-serious-reply.git"
+  },
+  "homepage": "https://github.com/dongx114/dsh-serious-reply#readme",
+  "bugs": {
+    "url": "https://github.com/dongx114/dsh-serious-reply/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek",
+    "plugin",
+    "reply"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node scripts/check.mjs && node --test test/client.test.mjs"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": "^0.4.0-rc.2"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
