@@ -1,6 +1,6 @@
 {
   "name": "dsh-serious-reply",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "认真回复：给 DSH Web 的助手回复加一个按钮，让 DSH 先给结论，再说重点。",
   "private": true,
   "license": "MIT",
@@ -43,7 +43,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": "^0.4.0-rc.2"
+      "dsh": "^0.4.0-rc.2 || ^0.4.1-alpha.1"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"

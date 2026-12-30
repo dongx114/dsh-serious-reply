@@ -235,7 +235,15 @@ function tailNode(turn, seq, messageId, closingSeq, blocks) {
   };
 }
 
+function emptyInbox(overrides = {}) {
+  return { queue: [], admitting: [], steering: [], hasUnsettled: false, latestLocalChat: null, steeringId: null, ...overrides };
+}
+
 function sessionState(overrides = {}) {
+  return { running: false, inbox: emptyInbox(), ...overrides };
+}
+
+function legacySessionState(overrides = {}) {
   return { running: false, pendingSubmissions: [], ...overrides };
 }
 
@@ -384,9 +392,12 @@ test('historical reply: includes the original question, answer, and placeholders
 });
 
 test('button and confirmation are disabled while a reply is running or pending', async () => {
-  for (const session of [
-    sessionState({ running: true }),
-    sessionState({ pendingSubmissions: [{}] }),
+  for (const [label, session] of [
+    ['new running', sessionState({ running: true })],
+    ['new unsettled inbox', sessionState({ inbox: emptyInbox({ hasUnsettled: true }) })],
+    ['new admitting', sessionState({ inbox: emptyInbox({ admitting: [{}] }) })],
+    ['legacy running', legacySessionState({ running: true })],
+    ['legacy pending', legacySessionState({ pendingSubmissions: [{}] })],
   ]) {
     const harness = applyPlugin();
     const sent = [];
@@ -398,8 +409,8 @@ test('button and confirmation are disabled while a reply is running or pending',
     });
     let view = action.render();
     const icon = iconButton(view.tree);
-    assert.equal(icon.props.disabled, true);
-    assert.equal(icon.props.title, '请等当前回复完成。');
+    assert.equal(icon.props.disabled, true, label);
+    assert.equal(icon.props.title, '请等当前回复完成。', label);
 
     icon.props.onClick();
     const element = findDialogElement(action.render().tree);
@@ -411,6 +422,19 @@ test('button and confirmation are disabled while a reply is running or pending',
     await confirm.props.onClick();
     assert.equal(sent.length, 0);
   }
+});
+
+test('legacy session state without inbox still enables the action', () => {
+  const harness = applyPlugin();
+  const action = mountAction(harness, {
+    chat: latestChat(),
+    session: legacySessionState(),
+    messageId: 'm-latest',
+    send: async () => {},
+  });
+  const icon = iconButton(action.render().tree);
+  assert.equal(icon.props.disabled, false);
+  assert.equal(icon.props.title, '认真回复');
 });
 
 test('the action is hidden without the session/prompt permission', () => {

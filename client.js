@@ -88,6 +88,18 @@ window.__ModuleLoader__.load({
       return [...context, instruction].join('\n\n');
     }
 
+    // DSH 0.4.1 replaced the client pending-submission list with the reconciled Inbox display.
+    function isBusy(session) {
+      if (session.running) return true;
+      if (session.inbox) {
+        return session.inbox.hasUnsettled === true
+          || (session.inbox.queue?.length ?? 0) > 0
+          || (session.inbox.admitting?.length ?? 0) > 0
+          || (session.inbox.steering?.length ?? 0) > 0;
+      }
+      return (session.pendingSubmissions?.length ?? 0) > 0;
+    }
+
     function ConfirmDialog({ reply, latestTurn, send, blocked, close, t }) {
       const ref = React.useRef(null);
       const lock = React.useRef(false);
@@ -127,7 +139,7 @@ window.__ModuleLoader__.load({
     function Action({ messageId, send, useChat, useSession, useAccess, t }) {
       const nodes = useChat(s => s.nodes);
       const latestTurn = useChat(s => s.timeline.turnOrder.at(-1));
-      const running = useSession(s => s.running || s.pendingSubmissions.length > 0);
+      const running = useSession(isBusy);
       const allowed = useAccess('session/prompt');
       const [request, setRequest] = React.useState(null);
       if (!allowed) return null;
